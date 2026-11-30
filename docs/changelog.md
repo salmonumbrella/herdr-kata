@@ -1,12 +1,16 @@
 ---
 title: Changelog
 description: Changes to the headless Kata adapter.
-last_edited: 2026-11-14
+last_edited: 2026-11-30
 ---
 
 # Changelog
 
 ## Unreleased
+
+- Read `options.profile`, the key tern-kata's Job card writes, as the agent
+  profile at job and step scope, so a job made in tern-kata runs its chosen
+  profile here. `options.agent` wins where both are set.
 
 - Preserve lost terminals for inspection after a saved startup or timeout stop,
   rather than removing their evidence and freeing capacity as a confirmed failure.

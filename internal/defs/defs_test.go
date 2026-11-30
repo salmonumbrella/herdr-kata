@@ -238,22 +238,65 @@ func TestProjectDefaultResolution(t *testing.T) {
 }
 
 func TestNonStringAgentUnsupported(t *testing.T) {
-	for _, scope := range []string{"job", "step"} {
-		for _, value := range []any{nil, 7, true, []any{"default"}} {
-			t.Run(scope+"/"+fmt.Sprint(value), func(t *testing.T) {
-				j, w, c := fixture()
-				if scope == "job" {
-					j.Definition.Options["agent"] = value
-				} else {
-					j.Definition.Action = kata.Action{Kind: "execute", WorkflowUID: new("wf")}
-					w["wf"] = kata.CronWorkflow{UID: "wf", Definition: kata.WorkflowDefinition{Steps: []kata.WorkflowStep{{Key: "a", Kind: "prompt", Prompt: new("x"), Options: map[string]any{"agent": value}}}}}
-				}
-				_, reasons := Freeze(j, w, c, "example-project", look)
-				if !slices.Equal(reasons, []string{"agent must be a string"}) {
-					t.Fatalf("reasons %v", reasons)
-				}
-			})
+	for _, key := range []string{"agent", "profile"} {
+		for _, scope := range []string{"job", "step"} {
+			for _, value := range []any{nil, 7, true, []any{"default"}} {
+				t.Run(key+"/"+scope+"/"+fmt.Sprint(value), func(t *testing.T) {
+					j, w, c := fixture()
+					delete(j.Definition.Options, "agent")
+					if scope == "job" {
+						j.Definition.Options[key] = value
+					} else {
+						j.Definition.Action = kata.Action{Kind: "execute", WorkflowUID: new("wf")}
+						w["wf"] = kata.CronWorkflow{UID: "wf", Definition: kata.WorkflowDefinition{Steps: []kata.WorkflowStep{{Key: "a", Kind: "prompt", Prompt: new("x"), Options: map[string]any{key: value}}}}}
+					}
+					_, reasons := Freeze(j, w, c, "example-project", look)
+					if !slices.Equal(reasons, []string{key + " must be a string"}) {
+						t.Fatalf("reasons %v", reasons)
+					}
+				})
+			}
 		}
+	}
+}
+
+// tern-kata's Job card stores the profile name in options.profile.
+func TestProfileOptionSelectsAgentProfile(t *testing.T) {
+	for _, tt := range []struct {
+		name      string
+		job, step map[string]any
+		wantArg   string
+		reasons   []string
+	}{
+		{"job profile", map[string]any{"profile": "job"}, map[string]any{}, "job", nil},
+		{"step profile overrides job profile", map[string]any{"profile": "job"}, map[string]any{"profile": "step"}, "step", nil},
+		{"step profile overrides job agent", map[string]any{"agent": "job"}, map[string]any{"profile": "step"}, "step", nil},
+		{"agent wins beside profile", map[string]any{"agent": "job", "profile": "step"}, map[string]any{}, "job", nil},
+		{"empty agent leaves profile", map[string]any{"agent": "", "profile": "job"}, map[string]any{}, "job", nil},
+		{"empty profile absent", map[string]any{"profile": ""}, map[string]any{}, "project", nil},
+		{"unknown profile never falls back", map[string]any{"profile": "missing"}, map[string]any{}, "", []string{"profile not configured: missing"}},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			j, w, c := fixture()
+			for _, profile := range []string{"project", "job", "step"} {
+				c.Profiles[profile] = config.Profile{Argv: []string{"agent", profile}}
+			}
+			c.Projects[0].DefaultAgent = "project"
+			j.Definition.Options = tt.job
+			w["wf"] = kata.CronWorkflow{UID: "wf", Definition: kata.WorkflowDefinition{Steps: []kata.WorkflowStep{{Key: "work", Kind: "prompt", Prompt: new("work"), Options: tt.step}}}}
+			j.Definition.Action = kata.Action{Kind: "execute", WorkflowUID: new("wf")}
+			p, reasons := Freeze(j, w, c, "example-project", look)
+			if !slices.Equal(reasons, tt.reasons) {
+				t.Fatalf("reasons %v; want %v", reasons, tt.reasons)
+			}
+			if tt.wantArg == "" {
+				if len(p.Steps[0].Argv) != 0 {
+					t.Fatalf("unexpected argv %v", p.Steps[0].Argv)
+				}
+			} else if !slices.Equal(p.Steps[0].Argv, []string{"/usr/local/bin/agent", tt.wantArg}) {
+				t.Fatalf("argv %v; want profile %q", p.Steps[0].Argv, tt.wantArg)
+			}
+		})
 	}
 }
 
@@ -319,6 +362,7 @@ func TestPersistentAgentRejections(t *testing.T) {
 		{"catchup", "persistent_agent does not support catchup: all", func(j *kata.CronJob) { j.Definition.Catchup = "all" }},
 		{"issue", "persistent_agent requires an existing issue", func(j *kata.CronJob) { j.Definition.Issue.Kind = "per-run" }},
 		{"agent", "persistent_agent cannot be combined with agent", func(j *kata.CronJob) { j.Definition.Options["agent"] = "default" }},
+		{"profile", "persistent_agent cannot be combined with profile", func(j *kata.CronJob) { j.Definition.Options["profile"] = "default" }},
 		{"model", "persistent_agent cannot be combined with model", func(j *kata.CronJob) { j.Definition.Options["model"] = "example" }},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
