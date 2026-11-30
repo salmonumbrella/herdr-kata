@@ -1,7 +1,7 @@
 ---
 title: Jobs
 description: Supported Kata definitions and execution behavior.
-last_edited: 2026-11-14
+last_edited: 2026-11-30
 ---
 
 # Jobs
@@ -130,7 +130,9 @@ A prompt step resolves its profile from step `options.agent`, job
 `options.agent`, project `default_agent`, then `default`. Empty strings count
 as absent. A selected unknown profile never falls back. Explicit `"default"`
 at job or step scope overrides a project default. A present non-string agent
-is unsupported with `agent must be a string`. Resolution freezes the checkout
+is unsupported with `agent must be a string`. `options.profile`, the key
+tern-kata's Job card writes, names the profile the same way at either scope,
+so one job runs under both workers; `agent` wins where a scope sets both. Resolution freezes the checkout
 path and argv when work is prepared; config edits do not change prepared runs.
 
 ### Wake an existing session
@@ -152,7 +154,7 @@ The option belongs on the job, requires a single prompt action, `overlap:
 forbid`, catchup other than `all`, an `existing` issue and a checkout (which
 freezing resolves for every job). An existing issue avoids leaving hundreds of
 per-run issues open as ticks accumulate. The option cannot be combined with
-`agent` or `model`. `agent_mode` retains its usual rules. Target jobs do not
+`agent`, `profile` or `model`. `agent_mode` retains its usual rules. Target jobs do not
 resolve a profile or warn about a default model.
 `herdr-kata logs` shows queued, delivered, acknowledged, completed, not
 delivered or a hold reason. On a wake run, it also shows the borrowed
@@ -289,6 +291,7 @@ Doctor lists these owned-definition reasons:
 | agent_mode other than fresh | `agent_mode_unsupported` | Fresh attempts |
 | scheduled_offset_seconds | `scheduled_offset_unsupported` | Native scheduling |
 | Agent value is not a string | `agent must be a string` | A profile name |
+| Profile value is not a string | `profile must be a string` | A profile name |
 | Model value is not a string | `model must be a string` | A model name string |
 | Model on a profile without model support | `model unsupported by profile: <p>` | A profile declaring `model_flag` |
 | Malformed executor pin | `options.executor must be a non-empty string` | A stable executor label or no pin |
@@ -298,6 +301,7 @@ Doctor lists these owned-definition reasons:
 | Persistent agent with catchup all | `persistent_agent does not support catchup: all` | Latest or skip |
 | Persistent agent without an existing issue | `persistent_agent requires an existing issue` | An existing issue |
 | Persistent agent with agent | `persistent_agent cannot be combined with agent` | Remove agent |
+| Persistent agent with profile | `persistent_agent cannot be combined with profile` | Remove profile |
 | Persistent agent with model | `persistent_agent cannot be combined with model` | Remove model |
 | Persistent agent on a workflow or step | `persistent_agent belongs on the job` | Put it on the job |
 | Once time at or before job creation | `once_in_past` | A future instant |

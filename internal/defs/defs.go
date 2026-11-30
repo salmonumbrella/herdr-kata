@@ -2,6 +2,7 @@
 package defs
 
 import (
+	"cmp"
 	"encoding/json"
 	"fmt"
 	"path/filepath"
@@ -98,11 +99,10 @@ func Freeze(job kata.CronJob, wfs map[string]kata.CronWorkflow, cfg config.Confi
 		if d.Issue == nil || d.Issue.Kind != "existing" {
 			reasons = append(reasons, "persistent_agent requires an existing issue")
 		}
-		if _, ok := d.Options["agent"]; ok {
-			reasons = append(reasons, "persistent_agent cannot be combined with agent")
-		}
-		if _, ok := d.Options["model"]; ok {
-			reasons = append(reasons, "persistent_agent cannot be combined with model")
+		for _, k := range []string{"agent", "profile", "model"} {
+			if _, ok := d.Options[k]; ok {
+				reasons = append(reasons, "persistent_agent cannot be combined with "+k)
+			}
 		}
 	}
 	if raw, present := d.Options["executor"]; present {
@@ -200,21 +200,13 @@ func Freeze(job kata.CronJob, wfs map[string]kata.CronWorkflow, cfg config.Confi
 	} else if d.Action.Prompt != nil {
 		steps = []kata.WorkflowStep{{Key: "main", Kind: "prompt", Prompt: d.Action.Prompt}}
 	}
-	if raw, present := d.Options["agent"]; present {
-		if _, ok := raw.(string); !ok {
-			reasons = append(reasons, "agent must be a string")
-		}
-	}
+	reasons = append(reasons, agentKeys(d.Options)...)
 	for _, s := range steps {
 		reasons = append(reasons, unsupported(s.Options)...)
 		if _, ok := s.Options["persistent_agent"]; ok {
 			reasons = append(reasons, "persistent_agent belongs on the job")
 		}
-		if raw, present := s.Options["agent"]; present {
-			if _, ok := raw.(string); !ok {
-				reasons = append(reasons, "agent must be a string")
-			}
-		}
+		reasons = append(reasons, agentKeys(s.Options)...)
 		if _, ok := s.Options["run_parent"]; ok {
 			reasons = append(reasons, "run_parent belongs on the job")
 		}
@@ -309,6 +301,15 @@ func issueUID(s string) bool {
 	return true
 }
 
+func agentKeys(m map[string]any) (reasons []string) { // profile is tern-kata's key for agent
+	for _, k := range []string{"agent", "profile"} {
+		if v, present := m[k]; present && v != "" && option(m, k) == "" {
+			reasons = append(reasons, k+" must be a string")
+		}
+	}
+	return reasons
+}
+
 // promptOptions shares precedence and raw model validity with diagnostics.
 func promptOptions(s kata.WorkflowStep, job map[string]any, agent string) (string, string, bool) {
 	if agent == "" {
@@ -316,9 +317,7 @@ func promptOptions(s kata.WorkflowStep, job map[string]any, agent string) (strin
 	}
 	model, valid := "", true
 	for _, opts := range []map[string]any{job, s.Options} {
-		if v := option(opts, "agent"); v != "" {
-			agent = v
-		}
+		agent = cmp.Or(option(opts, "agent"), option(opts, "profile"), agent)
 		if raw, present := opts["model"]; present {
 			v, ok := raw.(string)
 			valid = valid && ok
