@@ -142,8 +142,9 @@ letters, digits, dots, underscores or hyphens. Claim one live status-reporting
 session with `hc label <t> herdr-kata.agent=<name>`; release the claim with
 `hc label <t> herdr-kata.agent=`. The worker waits for exactly one claimed,
 reported terminal that is idle or has finished its turn and shows its foreground
-program, and sends the prompt once. The session reports the result for that run and leaves the existing
-issue open. A missing or busy session fails with `reason: not_delivered` at the
+program, and sends the prompt once. The session reports the result for that run
+and leaves the existing issue open. A missing or busy session, or one whose
+foreground program never appears, fails with `reason: not_delivered` at the
 deadline. Uncertain sends hold for inspection and are never repeated. The worker
 never stops or removes the borrowed terminal. Only one active run may use a given target across
 projects; paused projects and unreadable job lists cannot send queued wakes.
