@@ -8,6 +8,9 @@ last_edited: 2026-12-01
 
 ## Unreleased
 
+## 0.6.1
+<small>2026-12-01</small>
+
 - Deliver a wake to a session claimed the moment it starts. The worker waits until
   hc reports the session's foreground program, rather than holding the run as
   `occupant_changed` after its first turn. Runs already held this way stay held.
