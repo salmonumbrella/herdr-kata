@@ -1,7 +1,7 @@
 ---
 title: Jobs
 description: Supported Kata definitions and execution behavior.
-last_edited: 2026-11-30
+last_edited: 2026-12-01
 ---
 
 # Jobs
@@ -141,8 +141,8 @@ A prompt job can set `options.persistent_agent` to a name of 1–64 ASCII
 letters, digits, dots, underscores or hyphens. Claim one live status-reporting
 session with `hc label <t> herdr-kata.agent=<name>`; release the claim with
 `hc label <t> herdr-kata.agent=`. The worker waits for exactly one claimed,
-reported terminal that is idle or has finished its turn, and sends the prompt
-once. The session reports the result for that run and leaves the existing
+reported terminal that is idle or has finished its turn and shows its foreground
+program, and sends the prompt once. The session reports the result for that run and leaves the existing
 issue open. A missing or busy session fails with `reason: not_delivered` at the
 deadline. Uncertain sends hold for inspection and are never repeated. The worker
 never stops or removes the borrowed terminal. Only one active run may use a given target across

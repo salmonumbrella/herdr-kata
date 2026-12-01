@@ -115,6 +115,26 @@ func TestWakeDoneDeliveryAndReread(t *testing.T) {
 		})
 	}
 }
+func TestWakeWaitsForStartingTargetForeground(t *testing.T) {
+	st, f, r := wakeSetup(t)
+	term := f.terms["t1"]
+	term.Status, term.ForegroundPID = "done", 0
+	f.terms["t1"] = term
+	if out, err := Wake(context.Background(), f, st, r.Key, 0, now); err != nil || out != (Pending{}) || f.sends != 0 {
+		t.Fatalf("starting target: %v %v sends %d", out, err, f.sends)
+	}
+	term.ForegroundPID = 101
+	f.terms["t1"] = term
+	if out, err := Wake(context.Background(), f, st, r.Key, 0, now); err != nil || out != (Pending{}) || f.sends != 1 {
+		t.Fatalf("delivery: %v %v sends %d", out, err, f.sends)
+	}
+	saveResult(t, st, r, "succeeded")
+	term.Turn = 5
+	f.terms["t1"] = term
+	if out, err := Wake(context.Background(), f, st, r.Key, 0, now.Add(time.Second)); err != nil || out != (Done{"succeeded", "Result note"}) {
+		t.Fatalf("result: %v %v", out, err)
+	}
+}
 func TestWakeUncertainNeverResends(t *testing.T) {
 	st, f, r := wakeSetup(t)
 	f.sendErr = errors.New("lost reply")
@@ -130,7 +150,7 @@ func TestWakeUncertainNeverResends(t *testing.T) {
 }
 
 func TestWakeUnavailableAndRefused(t *testing.T) {
-	for _, mode := range []string{"busy", "blocked", "unreported", "missing", "duplicate", "refused"} {
+	for _, mode := range []string{"busy", "blocked", "unreported", "no_foreground", "missing", "duplicate", "refused"} {
 		t.Run(mode, func(t *testing.T) {
 			st, f, r := wakeSetup(t)
 			term := f.terms["t1"]
@@ -141,6 +161,8 @@ func TestWakeUnavailableAndRefused(t *testing.T) {
 				term.Status = "blocked"
 			case "unreported":
 				term.Reported = false
+			case "no_foreground":
+				term.ForegroundPID = 0
 			case "missing":
 				delete(f.terms, "t1")
 			case "duplicate":

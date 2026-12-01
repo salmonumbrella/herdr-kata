@@ -46,7 +46,8 @@ func Wake(ctx context.Context, h hc.HC, st *journal.Store, key string, idx int, 
 		if e != nil {
 			return Pending{}, e
 		}
-		if t.State != "live" || !t.Reported || (t.Status != "idle" && t.Status != "done") || t.Labels["herdr-kata.agent"] != r.Plan.Agent {
+		// hc publishes a new terminal's foreground program shortly after launch; bind only once it is known.
+		if t.State != "live" || !t.Reported || (t.Status != "idle" && t.Status != "done") || t.ForegroundPID == 0 || t.Labels["herdr-kata.agent"] != r.Plan.Agent {
 			return Pending{}, nil
 		}
 		core, e := h.CoreID(ctx)
