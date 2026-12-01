@@ -209,6 +209,9 @@ above applies only to unsupported records.
 
 ## Upgrade and rollback
 
+v0.6.1 retains the v0.6.0 configuration and state formats. Runs that v0.6.0
+held as `occupant_changed` stay held; inspect them before release.
+
 v0.6.0 retains the v0.5.0 state format and adds fields to attempt journals.
 Keep the existing state and executor identity when upgrading; held runs remain
 held. Upgrade every worker for a project before giving a job
