@@ -1,7 +1,7 @@
 ---
 title: Operations
 description: Inspect output, recover workers and release held work.
-last_edited: 2026-11-14
+last_edited: 2026-12-01
 ---
 
 # Operations
@@ -208,6 +208,15 @@ Keep the record while fixing the cause. Unsupported-report deletion guidance
 above applies only to unsupported records.
 
 ## Upgrade and rollback
+
+v0.6.0 retains the v0.5.0 state format and adds fields to attempt journals.
+Keep the existing state and executor identity when upgrading; held runs remain
+held. Upgrade every worker for a project before giving a job
+`persistent_agent` or `profile`, and before adding `[sessions.env]` to the
+configuration. Session reporting requires both the Kata CLI and daemon to
+advertise `cron_run_sessions_v1`. To roll back, settle or release active wake
+runs, remove `persistent_agent` and `profile` from jobs, and restore the old
+binary and its configuration as a pair: v0.5.0 rejects `[sessions.env]`.
 
 v0.5.0 retains the v0.4.0 configuration and state formats. Keep the existing
 state and executor identity when upgrading; held runs remain held. Fleet

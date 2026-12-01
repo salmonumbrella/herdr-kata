@@ -1,12 +1,15 @@
 ---
 title: Changelog
 description: Changes to the headless Kata adapter.
-last_edited: 2026-11-30
+last_edited: 2026-12-01
 ---
 
 # Changelog
 
 ## Unreleased
+
+## 0.6.0
+<small>2026-12-01</small>
 
 - Read `options.profile`, the key tern-kata's Job card writes, as the agent
   profile at job and step scope, so a job made in tern-kata runs its chosen
