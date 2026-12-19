@@ -2,7 +2,7 @@
 type: Guide
 title: Native jobs
 description: Find the supported portable job contract.
-generated: { by: codex/gpt-6.1-terra, at: "2026-12-19T18:50:08Z" }
+generated: { by: human:salmonumbrella, at: "2026-11-02T20:43:10Z" }
 ---
 
 # Native jobs
