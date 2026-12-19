@@ -2,7 +2,7 @@
 type: Guide
 title: Operations
 description: Inspect output, recover workers and release held work.
-generated: { by: codex/gpt-6.1-terra, at: "2026-12-19T18:50:08Z" }
+generated: { by: human:salmonumbrella, at: "2026-12-01T16:39:45Z" }
 ---
 
 # Operations

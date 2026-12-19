@@ -2,7 +2,7 @@
 type: Guide
 title: Install
 description: Build and configure the headless worker.
-generated: { by: codex/gpt-6.1-terra, at: "2026-12-19T18:50:08Z" }
+generated: { by: human:salmonumbrella, at: "2026-11-14T11:22:11Z" }
 ---
 
 # Install

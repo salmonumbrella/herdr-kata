@@ -2,7 +2,7 @@
 type: Guide
 title: Jobs
 description: Supported Kata definitions and execution behavior.
-generated: { by: codex/gpt-6.1-terra, at: "2026-12-19T18:50:08Z" }
+generated: { by: human:salmonumbrella, at: "2026-12-01T12:14:47Z" }
 ---
 
 # Jobs
