@@ -1,7 +1,8 @@
 ---
+type: Guide
 title: Operations
 description: Inspect output, recover workers and release held work.
-last_edited: 2026-12-01
+generated: { by: codex/gpt-6.1-terra, at: "2026-12-19T18:50:08Z" }
 ---
 
 # Operations
